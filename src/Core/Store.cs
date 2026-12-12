@@ -170,7 +170,7 @@ namespace KinetikNotes.Core
 
         public void Rename(string oldKey, string newKey)
         {
-            if (Notes.TryGetValue(oldKey, out var p) && !Notes.ContainsKey(newKey)) { Notes.Remove(oldKey); Notes[newKey] = p; }
+            if (Notes.TryGetValue(oldKey, out var p)) { Notes.Remove(oldKey); Notes[newKey] = p; }
         }
     }
 

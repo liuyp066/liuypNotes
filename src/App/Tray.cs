@@ -4,27 +4,44 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 namespace KinetikNotes
 {
-    /// <summary>The tray icon. Left click shows or hides the notes; right click opens a Kinetik-styled menu.</summary>
+    /// <summary>The tray icon. Left click shows or hides the notes; left double click opens the library; right click opens a Kinetik-styled menu.</summary>
     sealed class Tray : IDisposable
     {
         readonly Forms.NotifyIcon icon;
         readonly Window host;
         readonly Func<ContextMenu> buildMenu;
 
-        public Tray(string text, Action click, Func<ContextMenu> buildMenu)
+        public Tray(string text, Action click, Action doubleClick, Func<ContextMenu> buildMenu)
         {
             this.buildMenu = buildMenu;
             System.Drawing.Icon? ico = null;
             try { if (Environment.ProcessPath != null) ico = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath); } catch (ArgumentException) { }
             icon = new Forms.NotifyIcon { Icon = ico ?? System.Drawing.SystemIcons.Application, Text = text, Visible = true };
+            DispatcherTimer? pendingClick = null;
             icon.MouseUp += (s, e) =>
             {
-                if (e.Button == Forms.MouseButtons.Left) click();
+                if (e.Button == Forms.MouseButtons.Left)
+                {
+                    // Defer the single click: a double click must be able to cancel it, otherwise
+                    // two toggles cancel each other out and nothing ever appears on the desktop.
+                    pendingClick?.Stop();
+                    var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Forms.SystemInformation.DoubleClickTime + 60) };
+                    t.Tick += (s2, e2) => { t.Stop(); pendingClick = null; click(); };
+                    pendingClick = t;
+                    t.Start();
+                }
                 else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
+            };
+            icon.MouseDoubleClick += (s, e) =>
+            {
+                if (e.Button != Forms.MouseButtons.Left) return;
+                if (pendingClick != null) { pendingClick.Stop(); pendingClick = null; }
+                doubleClick();
             };
             // An invisible window owns the menu so it closes when you click elsewhere.
             host = new Window

@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -26,7 +27,7 @@ namespace KinetikNotes
         readonly NoteManager mgr;
         NoteFile note;
         TextEditor? editor;
-        bool editing, dirty, closingForGood, changedElsewhere;
+        bool editing, dirty, closingForGood, changedElsewhere, renaming;
         string editRevision = "";
         readonly DispatcherTimer autosave;
 
@@ -46,7 +47,14 @@ namespace KinetikNotes
             autosave = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
             autosave.Tick += (s, e) => { autosave.Stop(); Save(); };
             InitDock();
-            SourceInitialized += (s, e) => Native.MakeToolWindow(this);
+            SourceInitialized += (s, e) =>
+            {
+                Native.MakeToolWindow(this);
+                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                if (src != null) src.AddHook(DesktopImmunityHook);
+            };
+            RenameBox.KeyDown += RenameBox_KeyDown;
+            RenameBox.LostFocus += (s, e) => { if (renaming) CommitRename(); };
             Activated += (s, e) => { BracketTopLeft.Visibility = BracketBottomRight.Visibility = Visibility.Visible; };
             Deactivated += (s, e) =>
             {
@@ -314,7 +322,7 @@ namespace KinetikNotes
 
         void OnKey(object sender, KeyEventArgs e)
         {
-            if (editing) return;
+            if (editing || renaming) return;
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             if ((e.Key == Key.Enter || e.Key == Key.F2) && !note.Doc.Locked) { BeginEdit(false); e.Handled = true; }
             else if (ctrl && e.Key == Key.V && !note.Doc.Locked && ClipboardHasAttachment())
@@ -449,7 +457,14 @@ namespace KinetikNotes
         void Header_Down(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is DependencyObject src && FindParent<Button>(src) != null) return;
-            if (e.ClickCount == 2) { if (!IsDocked) RollButton_Click(this, new RoutedEventArgs()); e.Handled = true; return; }
+            if (e.ClickCount == 2)
+            {
+                // Double-click the title text to rename the file; the rest of the bar still rolls the note up.
+                if (ReferenceEquals(e.OriginalSource, TitleText)) BeginRename();
+                else if (!IsDocked) RollButton_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                return;
+            }
             Activate();
             if (note.Doc.Locked) return;
             dragging = true;
@@ -518,6 +533,67 @@ namespace KinetikNotes
         {
             while (d != null && !(d is T)) d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
             return d as T;
+        }
+
+        // ------------------------------------------------------------------ "show desktop" immunity
+
+        IntPtr DesktopImmunityHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == Native.WM_SYSCOMMAND && (wParam.ToInt64() & 0xFFF0) == Native.SC_MINIMIZE)
+            {
+                handled = true;
+                return IntPtr.Zero;
+            }
+            if (msg == Native.WM_SIZE && wParam.ToInt32() == Native.SIZE_MINIMIZED)
+            {
+                // "Show desktop" minimises every top-level window. Swallow the size change so
+                // WPF keeps WindowState.Normal, then restore the Win32 window without activating it.
+                handled = true;
+                Dispatcher.BeginInvoke(new Action(() => Native.ShowWindow(hwnd, Native.SW_SHOWNOACTIVATE)), DispatcherPriority.Background);
+                return IntPtr.Zero;
+            }
+            return IntPtr.Zero;
+        }
+
+        // ------------------------------------------------------------------ inline rename
+
+        void BeginRename(string? initial = null)
+        {
+            if (renaming || editing || note.Doc.Locked) return;
+            renaming = true;
+            RenameBox.Text = initial ?? NoteDocument.StemOf(note.Path);
+            TitleText.Visibility = Visibility.Collapsed;
+            RenameBox.Visibility = Visibility.Visible;
+            RenameBox.Focus();
+            Keyboard.Focus(RenameBox);
+            RenameBox.SelectAll();
+        }
+
+        void RenameBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!renaming) return;
+            if (e.Key == Key.Enter) { CommitRename(); e.Handled = true; }
+            else if (e.Key == Key.Escape) { CancelRename(); e.Handled = true; }
+        }
+
+        void CommitRename()
+        {
+            if (!renaming) return;
+            var typed = RenameBox.Text;
+            renaming = false;
+            RenameBox.Visibility = Visibility.Collapsed;
+            TitleText.Visibility = Visibility.Visible;
+            if (mgr.Rename(NoteKey, typed)) return;
+            BeginRename(typed); // name taken or invalid: stay in the editor and let the user pick another
+        }
+
+        void CancelRename()
+        {
+            if (!renaming) return;
+            renaming = false;
+            RenameBox.Visibility = Visibility.Collapsed;
+            TitleText.Visibility = Visibility.Visible;
+            Focus();
         }
 
         // ------------------------------------------------------------------ buttons and menu

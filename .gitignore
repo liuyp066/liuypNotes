@@ -9,3 +9,6 @@ release-manifest.json
 
 bin/
 obj/
+
+# Ship the ready-to-use Chinese build inside the localization pack
+!KinetikNotes-CN/*.exe

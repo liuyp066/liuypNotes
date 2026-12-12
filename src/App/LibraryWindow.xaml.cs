@@ -189,6 +189,10 @@ namespace KinetikNotes
             System.Windows.Automation.AutomationProperties.SetName(b, d.Title);
             b.Click += (s, e) => { selected = n.Key; Refresh(); };
             b.MouseDoubleClick += (s, e) => mgr.Focus(n.Key);
+            var rowMenu = new ContextMenu();
+            rowMenu.Items.Add(Menus.Item("Open in editor", () => mgr.OpenExternally(n.Key)));
+            rowMenu.Items.Add(Menus.Item("Show it", () => mgr.Focus(n.Key)));
+            b.ContextMenu = rowMenu;
             return b;
         }
 
@@ -229,6 +233,13 @@ namespace KinetikNotes
             Refresh();
         }
 
+        /// <summary>A note's file was renamed; keep the detail pane on the same note.</summary>
+        public void RenameSelection(string oldKey, string newKey)
+        {
+            if (selected == oldKey) selected = newKey;
+            Refresh();
+        }
+
         // ------------------------------------------------------------------ the selected note
 
         void ShowDetail()
@@ -251,7 +262,7 @@ namespace KinetikNotes
             var inner = new StackPanel { Margin = new Thickness(14) };
             inner.Children.Add(new TextBlock { Text = "N°" + place.Number.ToString("00") + (n.Folder.Length > 0 ? " · " + n.Folder : ""), Style = (Style)FindResource("Mono"), Margin = new Thickness(0, 0, 0, 6) });
             inner.Children.Add(new TextBlock { Text = d.Title.ToUpperInvariant(), Style = (Style)FindResource("Condensed"), FontSize = 22, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-            var lines = d.Plain.Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0 && x != d.Title).Take(6);
+            var lines = d.Plain.Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0 && x != d.Title && x != d.FirstHeadingText).Take(6);
             inner.Children.Add(new TextBlock { Text = string.Join("\n", lines), Foreground = R("Ink2"), FontSize = 14, TextWrapping = TextWrapping.Wrap, FontFamily = NoteStyle.Family(d.Font) ?? (FontFamily)FindResource("BodyFont") });
             cs.Children.Add(inner);
             card.Child = cs;

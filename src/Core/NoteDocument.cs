@@ -27,6 +27,8 @@ namespace KinetikNotes.Core
     public sealed class NoteDocument
     {
         public string Title = "";
+        /// <summary>Text of the first level-1 heading, if any. Only used to keep previews clean.</summary>
+        public string FirstHeadingText = "";
         public string? Color, Bg, Font; // Bg: null follows Color, "none", or a colour
         public bool Pinned, OnTop, Locked, HideUntilReminder;
         public DateTime? Due, Remind;
@@ -126,7 +128,10 @@ namespace KinetikNotes.Core
             }
             while (d.Lines.Count > 0 && d.Lines[d.Lines.Count - 1].Kind == LineKind.Blank) d.Lines.RemoveAt(d.Lines.Count - 1);
             d.Plain = string.Join("\n", plain);
-            if (d.Title.Length == 0) d.Title = firstHeading ?? fileStem;
+            d.FirstHeadingText = firstHeading ?? "";
+            // The file name is the single source of truth for a note's name, so the
+            // library, the desktop card and Obsidian always agree on what it is called.
+            d.Title = fileStem;
             return d;
         }
 
@@ -177,7 +182,7 @@ namespace KinetikNotes.Core
 
         public string Preview(int max = 90)
         {
-            var first = Plain.Split('\n').Select(x => x.Trim()).FirstOrDefault(x => x.Length > 0 && x != Title) ?? "";
+            var first = Plain.Split('\n').Select(x => x.Trim()).FirstOrDefault(x => x.Length > 0 && x != Title && x != FirstHeadingText) ?? "";
             return first.Length > max ? first.Substring(0, max - 1) + "…" : first;
         }
 
@@ -241,17 +246,36 @@ namespace KinetikNotes.Core
             return body;
         }
 
+        /// <summary>Keeps an existing first level-1 heading in step with the file name, if the note has one.</summary>
+        public static string SetFirstHeading(string text, string title)
+        {
+            var lines = (text ?? "").Split('\n');
+            int start = 0;
+            if (lines.Length > 0 && lines[0].TrimEnd('\r').Trim() == "---")
+                for (int i = 1; i < lines.Length; i++)
+                    if (lines[i].TrimEnd('\r').Trim() == "---" || lines[i].TrimEnd('\r').Trim() == "...") { start = i + 1; break; }
+            for (int i = start; i < lines.Length; i++)
+            {
+                var cr = lines[i].EndsWith("\r") ? "\r" : "";
+                var raw = lines[i].TrimEnd('\r');
+                var m = HeadingRx.Match(raw);
+                if (m.Success && m.Groups[1].Length == 1) { lines[i] = "# " + title + cr; return string.Join("\n", lines); }
+                if (raw.Trim().Length > 0) break; // first content isn't a heading: leave the file alone
+            }
+            return text ?? "";
+        }
+
         public static string FormatDateTime(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
 
-        /// <summary>Builds a new note's text from what was typed in quick capture: the first line is the title.</summary>
+        /// <summary>Builds a new note's text from what was typed in quick capture: the first line is the file name.</summary>
         public static string FromCapture(string typed, string? colour, IEnumerable<string>? tags, out string title)
         {
             typed = (typed ?? "").Replace("\r\n", "\n").Trim();
             var first = typed.Split('\n')[0].Trim();
-            title = Strip(first.TrimStart('#', ' ', '-', '*')).Trim();
-            if (title.Length == 0) title = "Note " + DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture);
-            var body = HeadingRx.IsMatch(first) ? typed : "# " + title + (typed.Contains('\n') ? typed.Substring(typed.IndexOf('\n')) : "");
-            var text = body.TrimEnd() + "\n";
+            var raw = Strip(first.TrimStart('#', ' ', '-', '*')).Trim();
+            title = raw.Length == 0 ? "Note " + DateTime.Now.ToString("yyyy-MM-dd HHmm", CultureInfo.InvariantCulture) : FileNames.Clean(raw);
+            var rest = typed.Contains('\n') ? typed.Substring(typed.IndexOf('\n')) : "";
+            var text = ("# " + title + rest).TrimEnd() + "\n";
             if (colour != null) text = SetMeta(text, "color", colour);
             var tagList = tags?.Where(t => t.Length > 0).ToList();
             if (tagList != null && tagList.Count > 0) text = SetMeta(text, "tags", "[" + string.Join(", ", tagList) + "]");

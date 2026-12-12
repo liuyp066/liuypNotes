@@ -30,7 +30,10 @@
                         <TextBlock x:Name="IndexText" Style="{StaticResource Mono}" Text="N°01" VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock x:Name="TitleText" Grid.Column="1" Style="{StaticResource Condensed}" FontSize="17" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" Text="NOTE"/>
+                               HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Text="NOTE"/>
+                    <TextBox x:Name="RenameBox" Grid.Column="1" Style="{StaticResource KText}" FontSize="15" VerticalAlignment="Center"
+                             HorizontalAlignment="Left" MinWidth="120" MaxWidth="360" Padding="4,2" Visibility="Collapsed"
+                             ToolTip="Rename the note file" AutomationProperties.Name="Rename the note file"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,4,0">
                         <Button x:Name="TopButton" Style="{StaticResource IconButton}" ToolTip="Always on top" Click="TopButton_Click" AutomationProperties.Name="Always on top">
                             <Path Data="M12,17 L12,22 M8,3 L16,3 L15,10 L18,13 L6,13 L9,10 Z" Width="14" Height="14" Stretch="Uniform" StrokeThickness="2"

@@ -222,9 +222,9 @@ namespace KinetikNotes
             if (IsClosing) return;
             if (text.Text.Trim().Length == 0) { Close(); return; }
             var typed = text.Text;
+            if (!mgr.SaveCapture(typed, colour == "white" ? null : colour, folder, pin.IsChecked == true)) return;
             text.Text = "";
             Close();
-            mgr.SaveCapture(typed, colour == "white" ? null : colour, folder, pin.IsChecked == true);
         }
     }
 
@@ -232,8 +232,13 @@ namespace KinetikNotes
 
     sealed class ReminderToast : KinetikPanel
     {
+        readonly NoteManager mgr;
+        string noteKey;
+
         public ReminderToast(NoteManager mgr, string key, string title, string preview, DateTime when) : base("Due now · " + when.ToString("HH:mm"), 330)
         {
+            this.mgr = mgr;
+            noteKey = key;
             Topmost = true;
             ShowActivated = false;
             WindowStartupLocation = WindowStartupLocation.Manual;
@@ -251,18 +256,21 @@ namespace KinetikNotes
             sp.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), Style = Ui.S("Condensed"), FontSize = 22, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
             if (preview.Length > 0) sp.Children.Add(new TextBlock { Text = preview, Foreground = Ui.R("Ink2"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             var snooze = new UniformGrid { Rows = 1, Columns = 3, Margin = new Thickness(0, 0, 0, 6) };
-            snooze.Children.Add(Spaced(Ui.Button("10 min", () => mgr.Snooze(key, DateTime.Now.AddMinutes(10)))));
-            snooze.Children.Add(Spaced(Ui.Button("1 hour", () => mgr.Snooze(key, DateTime.Now.AddHours(1)))));
-            snooze.Children.Add(Ui.Button("Tomorrow", () => mgr.Snooze(key, DateTime.Today.AddDays(1).AddHours(9))));
+            snooze.Children.Add(Spaced(Ui.Button("10 min", () => mgr.Snooze(noteKey, DateTime.Now.AddMinutes(10)))));
+            snooze.Children.Add(Spaced(Ui.Button("1 hour", () => mgr.Snooze(noteKey, DateTime.Now.AddHours(1)))));
+            snooze.Children.Add(Ui.Button("Tomorrow", () => mgr.Snooze(noteKey, DateTime.Today.AddDays(1).AddHours(9))));
             sp.Children.Add(snooze);
             var act = new UniformGrid { Rows = 1, Columns = 2 };
-            act.Children.Add(Spaced(Ui.Button("Open note", () => mgr.Focus(key))));
-            act.Children.Add(Ui.Button("Done", () => mgr.CompleteReminder(key), "SolidButton"));
+            act.Children.Add(Spaced(Ui.Button("Open note", () => mgr.Focus(noteKey))));
+            act.Children.Add(Ui.Button("Done", () => mgr.CompleteReminder(noteKey), "SolidButton"));
             sp.Children.Add(act);
             Body.Content = sp;
         }
 
         protected override bool CloseOnEscape => false; // Esc must not lose the reminder
+
+        /// <summary>The note was renamed; keep the toast's buttons pointing at the new file.</summary>
+        public void Rekey(string key) => noteKey = key;
 
         static Button Spaced(Button b) { b.Margin = new Thickness(0, 0, 6, 0); return b; }
     }

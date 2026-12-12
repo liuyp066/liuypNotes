@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetik Notes 3.0 中文操作手册</title>
+<style>
+:root{--ink:#1f1e1c;--muted:#6b6760;--line:#e3ded6;--paper:#fbfaf7;--panel:#f4f1ea;--accent:#b4442f;--code:#f0ece4;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px}
+header{grid-column:1/-1;border-bottom:4px solid var(--ink);padding:44px 0 22px;margin-bottom:8px}
+h1{font-size:34px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:-.4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:3px 10px;border-radius:20px}
+nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:8px 0 24px;font-size:13px}
+nav p{font-size:11px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid transparent;line-height:1.45}
+nav a:hover{color:var(--accent);border-left-color:var(--accent);background:var(--panel)}
+main{min-width:0}
+section{scroll-margin-top:24px;margin:0 0 46px}
+h2{font-size:22px;margin:38px 0 16px;padding:0 0 10px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+h2 .n{font:12px/1 ui-monospace,Consolas,monospace;color:var(--accent);border:1px solid var(--accent);padding:5px 7px;border-radius:4px;flex:none}
+h3{font-size:16px;margin:26px 0 8px}
+p{margin:8px 0 12px}
+ul,ol{margin:8px 0 14px;padding-left:22px}
+li{margin:5px 0}
+strong{font-weight:600}
+code,kbd{font:12.5px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+kbd{background:var(--white);box-shadow:0 1px 0 var(--line);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:600;font-size:12.5px;letter-spacing:.3px}
+tr:hover td{background:#f7f4ee}
+.note,.warn{margin:16px 0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--panel);font-size:13.5px;border-radius:0 6px 6px 0}
+.warn{border-left-color:#c08a2e}
+.note b,.warn b{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:14px}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
+.path{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font:12.5px/1.7 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:nowrap;margin:12px 0}
+.lead{font-size:16px;color:var(--muted);margin-bottom:20px}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:12.5px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0}nav{position:static;max-height:none;border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:16px}nav a{display:inline-block;border-left:0;border-bottom:1px solid transparent}nav a:hover{border-left:0}}
+@media print{body{background:#fff;font-size:11pt}nav{display:none}.wrap{display:block;max-width:none;padding:0}header{padding-top:0}h2{page-break-after:avoid}table,.card,.note,.warn{page-break-inside:avoid}section{margin-bottom:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>Kinetik Notes 3.0 中文操作手册</h1>
+<p class="sub">桌面 Markdown 便签 · 简体中文汉化版使用指南</p>
+<div class="meta"><span>适用版本 3.0.1 中文增强版</span><span>.NET 10 单文件版</span><span>整理于 2026-12-12</span><span>Windows 10 / 11</span></div>
+</header>
+
+<nav>
+<p>目录</p>
+<a href="#s0">00　先读这段</a>
+<a href="#s1">01　启动与托盘</a>
+<a href="#s2">02　四个功能入口</a>
+<a href="#s3">03　桌面便签</a>
+<a href="#s4">04　笔记库</a>
+<a href="#s5">05　快速笔记</a>
+<a href="#s6">06　提醒</a>
+<a href="#s7">07　关联应用 / 网页</a>
+<a href="#s8">08　设置页</a>
+<a href="#s9">09　主题与外观</a>
+<a href="#s10">10　快捷键速查</a>
+<a href="#s11">11　文件与数据</a>
+<a href="#s12">12　自检窗口对照</a>
+<a href="#s13">13　常见问题</a>
+<a href="#s14">14　建议的上手顺序</a>
+<a href="#s15">15　中文增强版改动</a>
+</nav>
+
+<main>
+
+<section id="s0">
+<h2><span class="n">00</span>先读这段</h2>
+<p class="lead">Kinetik Notes 的核心只有一句话：<strong>每条笔记就是一个 Markdown 文件，桌面上的便签窗口只是它的一个「视图」，笔记库是另一个视图。</strong></p>
+<p>所以你在 Obsidian、VS Code、记事本里改文件，程序会实时刷新；反过来在便签上勾选任务、改颜色、设提醒，也会写回同一个 <code>.md</code> 文件。它没有自己的数据库，笔记文件夹可以放在任何地方（包括 Obsidian 库里）。</p>
+<div class="cards">
+<div class="card"><h4>桌面便签</h4><p>每条笔记一个独立可拖动的窗口，支持贴边、吸附、分组、卷起、置顶、锁定。</p></div>
+<div class="card"><h4>笔记库</h4><p>集中浏览、搜索、按筛选/文件夹/标签查看，右侧详情栏改一条笔记的全部属性。</p></div>
+<div class="card"><h4>托盘常驻</h4><p>程序默认只驻留右下角托盘，不弹主窗口；菜单和全局快捷键是主要入口。</p></div>
+<div class="card"><h4>提醒与关联</h4><p>到点弹出气泡；便签可只在指定应用或网页处于前台时自动出现。</p></div>
+</div>
+<div class="note"><b>关于「汉化版」：</b>菜单、按钮、设置、提示均已汉化；但<b>主题名、颜色名、重复周期、方向词、字体名</b>等刻意保留英文，因为它们是写入 Markdown front matter 和 <code>layout.json</code> 的数据值，翻译会破坏与 Obsidian 的兼容性。你自己笔记的标题与正文完全不会被改动。</div>
+</section>
+
+<section id="s1">
+<h2><span class="n">01</span>启动与托盘</h2>
+<h3>双击后会看到什么</h3>
+<p>中文增强版双击 <code>KinetikNotes.zh-CN.exe</code> 会<strong>直接弹出笔记库窗口</strong>（列表 + 右侧详情栏），这是相对官方原版的一处改动。官方原版启动只创建托盘图标、全局热键和提醒计时器，首次双击看不到任何窗口。便签浮窗是否出现仍记在 <code>%APPDATA%\KinetikNotes\layout-*.json</code> 里；若里面的便签都被标成隐藏，桌面上就一条便签都不会出现。开机自启使用 <code>--tray-only</code> 参数，只驻留托盘、不弹笔记库。</p>
+<h3>三种启动方式</h3>
+<table>
+<tr><th>方式</th><th>结果</th></tr>
+<tr><td>双击 <code>KinetikNotes.zh-CN.exe</code></td><td><strong>直接弹出笔记库窗口</strong>（推荐），便签按布局文件里的显示状态出现</td></tr>
+<tr><td>双击 <code>双击打开中文版.bat</code></td><td>备用入口，发送官方唤醒事件，效果相同</td></tr>
+<tr><td>程序已在托盘时，再双击一次 exe</td><td>单实例机制唤醒已有实例并打开笔记库</td></tr>
+</table>
+<h3>托盘图标</h3>
+<p><strong>左键</strong>：显示 / 隐藏全部便签。<strong>双击左键</strong>：打开笔记库窗口（与双击 exe 一致）。
+为避免双击被当成两次单击互相抵消，单击会延迟约半秒执行——手感上仍是单击切换，只是略慢一点。
+<strong>右键</strong>弹出菜单，共 9 项：</p>
+<table>
+<tr><th>菜单项</th><th>作用</th></tr>
+<tr><td>新建笔记</td><td>用模板新建一条，并立即进入编辑</td></tr>
+<tr><td>快速笔记</td><td>打开快速记录小窗（可带 <kbd>Ctrl+Alt+Space</kbd> 提示）</td></tr>
+<tr><td>笔记库</td><td>打开笔记库窗口（可带 <kbd>Ctrl+Alt+L</kbd> 提示）</td></tr>
+<tr><td>隐藏便签 / 显示便签</td><td>一键切换桌面所有便签（可带 <kbd>Ctrl+Alt+N</kbd> 提示）</td></tr>
+<tr><td>显示全部便签</td><td>把每条笔记的「在桌面显示」都打开，并排铺到空位</td></tr>
+<tr><td>打开笔记文件夹</td><td>用资源管理器打开笔记根目录</td></tr>
+<tr><td>设置</td><td>打开笔记库并切到设置页</td></tr>
+<tr><td>退出 Kinetik Notes</td><td>真正退出程序（关闭笔记库窗口不会退出）</td></tr>
+</table>
+<div class="warn"><b>单实例提醒：</b>英文原版与中文版共用同一个互斥体名，会被当成同一个实例。若托盘里已运行英文原版，双击中文版只会唤醒英文窗口后自行退出。另外设置里若开了「开机自启」，注册表项可能仍指向英文原版——用中文版打开设置页，把「开机自启」关掉再打开一次即可修正；中文增强版会同时给该项加上 <code>--tray-only</code>，让开机只驻留托盘、不弹出笔记库窗口。</div>
+</section>
+
+<section id="s2">
+<h2><span class="n">02</span>四个功能入口</h2>
+<p>全部功能都能从这四处到达，记住它们基本就够用了。</p>
+<div class="cards">
+<div class="card"><h4>① 托盘图标</h4><p>左键切换便签；双击左键打开笔记库窗口；右键进新建、快速笔记、笔记库、显示全部便签、设置、退出。</p></div>
+<div class="card"><h4>② 全局快捷键</h4><p><kbd>Ctrl+Alt+N</kbd> 便签，<kbd>Ctrl+Alt+Space</kbd> 快速笔记，<kbd>Ctrl+Alt+L</kbd> 笔记库。在任何程序中都生效。</p></div>
+<div class="card"><h4>③ 桌面便签窗口</h4><p>双击正文编辑、右键标题栏出主菜单、拖标题栏吸附、双击标题栏卷起、<kbd>Ctrl+V</kbd> 贴图/文件。</p></div>
+<div class="card"><h4>④ 笔记库窗口</h4><p>侧栏筛选、搜索框、<code>+ 新建笔记</code>、右栏详情、设置页。</p></div>
+</div>
+<p>库内还有 <kbd>Ctrl+F</kbd> 聚焦搜索、<kbd>Ctrl+N</kbd> 新建、<kbd>Esc</kbd> 清空搜索。</p>
+</section>
+
+<section id="s3">
+<h2><span class="n">03</span>桌面便签</h2>
+<h3>编辑与 Markdown</h3>
+<ul>
+<li>进入编辑：<strong>双击正文</strong>、<kbd>Enter</kbd> 或 <kbd>F2</kbd>；<kbd>Esc</kbd> 退出并自动保存。</li>
+<li>渲染支持：标题、粗体、斜体、删除线、代码块、链接、<code>#标签</code>、任务清单。<strong>点击清单框直接勾选</strong>，会写回 <code>.md</code> 文件。</li>
+<li><kbd>Ctrl+V</kbd> 或把文件直接拖到便签上：图片/文件被存进笔记文件夹并插入 Markdown 引用；也可走菜单「添加图片或文件…」。</li>
+<li>笔记过大、编码不支持或被其他编辑器同时修改时，会给出提示并保留双方版本，不会静默覆盖。</li>
+</ul>
+<h3>标题栏与右上角按钮</h3>
+<ul>
+<li><strong>拖动标题栏</strong>移动并吸附到屏幕边缘或其他便签；按住 <kbd>Shift</kbd> 拖动可自由移动、不触发吸附。</li>
+<li><strong>双击标题文字</strong>：出现输入框，输入后<strong>回车即重命名 .md 文件</strong>（见第 15 章）；<strong>双击标题栏空白处</strong>仍是卷起 / 展开（卷起后只留一条标题）。</li>
+<li><strong>右键标题栏</strong>：打开主菜单。</li>
+<li>右上四个按钮：始终置顶、卷起 / 展开、笔记选项（菜单）、从桌面隐藏（笔记会保留）。</li>
+<li>右下角拖拽柄可调整大小；位置和尺寸会存进布局文件，下次启动保持。</li>
+</ul>
+<h3>标题栏右键主菜单（完整）</h3>
+<table>
+<tr><th>菜单项</th><th>作用</th></tr>
+<tr><td>编辑</td><td>进入编辑（<kbd>Enter</kbd>）</td></tr>
+<tr><td>颜色 / 背景… / 字体…</td><td>13 种颜色、跟随便签颜色 / 无底色 / 自定义取色、约 17 种已安装字体</td></tr>
+<tr><td>添加图片或文件…</td><td>插入图片或附件（<kbd>Ctrl+V</kbd>）</td></tr>
+<tr><td>始终置顶 / 锁定</td><td>窗口置顶；锁定后不可移动或编辑</td></tr>
+<tr><td>设置提醒… / 提醒 · …</td><td>打开提醒设置对话框</td></tr>
+<tr><td>关联到应用或网页… / 已关联 · 更改… / 取消关联</td><td>见第 07 章</td></tr>
+<tr><td>贴靠屏幕边缘 ▸</td><td>最近的边缘 / 上、下、左、右 / 取消贴靠</td></tr>
+<tr><td>与相邻便签分组 / 取消分组</td><td>边缘贴合的便签绑成一组，之后一起移动</td></tr>
+<tr><td>在笔记库中显示 / 用默认编辑器打开 / 在文件资源管理器中显示</td><td>跳转与定位</td></tr>
+<tr><td>复制文本 / 复制便签</td><td>复制正文；或整条复制为新笔记</td></tr>
+<tr><td>从桌面隐藏 / 删除笔记…</td><td>隐藏（<kbd>Esc</kbd>）；删除会把文件移到 <code>.kinetik-recovery</code></td></tr>
+</table>
+<h3>贴边、吸附与分组</h3>
+<p>把便签拖到屏幕四边会收成一条约 38px 的标签，<strong>鼠标移入滑出、点击保持展开、沿边缘拖动可移动</strong>；再次点标签或移开鼠标会收起。到期的便签会自动展开并变成主题色块。</p>
+<p>吸附会让便签与屏幕工作区边缘、其他便签的边缘对齐（可调吸附距离与间距）。把两张便签贴到边缘相接后，用「与相邻便签分组」绑定，拖动其中一张时整组一起走；「取消分组」解除。</p>
+</section>
+
+<section id="s4">
+<h2><span class="n">04</span>笔记库</h2>
+<p>入口：直接双击 <code>KinetikNotes.zh-CN.exe</code>、托盘右键「笔记库」、<kbd>Ctrl+Alt+L</kbd>、便签菜单「在笔记库中显示」、或 <code>双击打开中文版.bat</code>。窗口标题为 <code>Kinetik Notes</code>，宽 1240 高 800，三栏布局。</p>
+<h3>左侧栏</h3>
+<ul>
+<li><strong>笔记库</strong>筛选：全部笔记、在桌面上、已隐藏、始终置顶、提醒、已关联、已置顶。</li>
+<li><strong>目录</strong>：按笔记文件夹的子文件夹分组（需开启「包含子文件夹」）。</li>
+<li><strong>标签</strong>：正文里 <code>#标签</code> 自动汇总，最多显示 30 个常用标签。</li>
+<li>底部：<strong>设置</strong>（切到设置页）、<strong>打开目录</strong>（资源管理器打开笔记根目录）。</li>
+</ul>
+<h3>中间列表</h3>
+<p>顶部是大号计数 + 页面标题 + <code>+ 新建笔记</code> 按钮；搜索框提示「搜索笔记、标签、文件夹、关联应用 (Ctrl+F)」，采用<strong>多词 AND</strong>，会同时匹配标题、正文、标签、相对路径和关联规则。</p>
+<p>列表四列：<code>N°</code>（编号）、<code>笔记</code>、<code>状态</code>、<code>编辑</code>（编辑时间）。状态列会显示「已到期」「提醒 …」「已关联」「分组 · N」「贴靠 …」「已卷起」「在桌面上」「仅在笔记库」等组合信息。</p>
+<p><strong>单击行</strong>选中并刷新右栏；<strong>双击行</strong>把这条便签显示到桌面并激活它（隐藏的也能唤回）。
+在行上<strong>右键</strong>还有两个快捷项：「在编辑器中打开」与「显示」。</p>
+<h3>右侧详情栏</h3>
+<ul>
+<li>预览卡：编号 · 目录、标题、正文前 6 行。</li>
+<li><strong>颜色</strong> 13 个色块；<strong>背景…</strong>（跟随便签颜色 / 无底色 / 自定义）、<strong>字体…</strong>（主题默认 + 已安装字体）。</li>
+<li>四个开关：在桌面显示、始终置顶、锁定（不可移动或编辑）、在列表中置顶。</li>
+<li><strong>提醒</strong> 行（显示时间 · 重复周期，点开提醒对话框）、<strong>关联到</strong> 行（点开关联对话框）、<strong>标签</strong> 行。</li>
+<li>底部显示「保存为 Markdown · 完整路径」，以及 <strong>显示</strong> / 在编辑器中打开 / 在资源管理器中显示 / 删除… 四个按钮。</li>
+</ul>
+<div class="note"><b>「显示」按钮</b>会把这条笔记设为可见、激活窗口并闪烁提示；如果它被贴边收起，还会自动展开。想一次性把所有便签放回桌面，用托盘菜单「显示全部便签」或设置页 03 区的同名按钮。<br><b>「在编辑器中打开」</b>在中文增强版里改为直接用 <code>obsidian://</code> 协议在 Obsidian 中打开这条笔记对应的 <code>.md</code>（程序会自动找到笔记所属的 vault，不改 Windows 的 .md 默认关联）；若笔记不在任何 Obsidian 库中，才回退到系统默认程序。</div>
+</section>
+
+<section id="s5">
+<h2><span class="n">05</span>快速笔记</h2>
+<p>入口：托盘右键「快速笔记」或 <kbd>Ctrl+Alt+Space</kbd>。弹出一个 600px 宽的小窗：</p>
+<ul>
+<li><strong>第一行即文件名</strong>（去掉 <code>#</code> 后清洗 Windows 非法字符），其余为正文，支持 Markdown 与粘贴文本。保存时会生成同名 <code>.md</code> 文件，并自动写一行同名 <code># 标题</code>；重名会提示换名字，不再自动加 2/3/4 序号。</li>
+<li>下方可选<strong>颜色</strong>（色块）和<strong>文件夹</strong>（目标子目录）。</li>
+<li>正文里写 <code>@14:30</code>、<code>@tomorrow</code>、<code>@tomorrow 9:15</code>、<code>@2026-12-11</code> 或 <code>@2026-12-11 14:30</code> 会直接设置提醒，标记本身从正文里移除；不带时间的日期默认 9:00。</li>
+<li>勾选「固定到桌面」后新笔记会立刻显示，否则只进入笔记库。</li>
+<li><kbd>Ctrl+Enter</kbd> 或点「保存 ↵」保存，输入框清空后可继续写下一条。</li>
+</ul>
+</section>
+
+<section id="s6">
+<h2><span class="n">06</span>提醒</h2>
+<h3>设置提醒对话框</h3>
+<p>入口：便签标题栏右键「设置提醒…」、笔记库右栏「提醒」行，或托盘菜单无法直达（需经过便签/库）。</p>
+<ul>
+<li><strong>日期 (yyyy-mm-dd)</strong> 与 <strong>时间 (24 小时制)</strong> 手工填写。</li>
+<li>快捷按钮：<strong>1 小时后</strong>、<strong>今晚</strong>、<strong>明天 9:00</strong>、<strong>下周一</strong>。</li>
+<li><strong>重复</strong>：仅一次 / 每天 / 工作日 / 每周 / 每月。每月会尽量保持原来的日期（1 月 31 日 → 2 月 28/29 日 → 3 月 31 日）；工作日会跳过周末。</li>
+<li><strong>在此之前隐藏此笔记</strong>：到点前便签不出现在桌面，到点自动出现并弹出气泡。</li>
+<li><strong>移除</strong> 清除提醒；<strong>保存</strong> 生效。</li>
+</ul>
+<h3>到期气泡</h3>
+<p>到点自动从右下角弹出（伴随系统提示音），标题为「已到期 · HH:mm」，显示笔记标题和正文预览：</p>
+<ul>
+<li>稍后提醒：<strong>10 分钟</strong> / <strong>1 小时</strong> / <strong>明天</strong>（明天 9:00）。</li>
+<li><strong>打开笔记</strong>：定位并激活该便签。</li>
+<li><strong>完成</strong>：关闭气泡；若有重复周期，自动把 <code>remind</code> 顺延到下一次；一次性提醒则会清掉 <code>repeat</code> 和 <code>hideuntilremind</code>。</li>
+</ul>
+<p>多个气泡会从工作区右下角向上依次堆叠。便签在到期期间会变成主题色块并自动置顶。</p>
+</section>
+
+<section id="s7">
+<h2><span class="n">07</span>关联应用 / 网页</h2>
+<p>这是最有特色的功能：<strong>便签只在指定应用或网页处于前台时自动出现，切走就隐藏。</strong>入口为便签右键「关联到应用或网页…」或笔记库右栏「关联到」。</p>
+<h3>对话框</h3>
+<ul>
+<li>上半部列出<strong>已打开的窗口：选择一个</strong>，每个窗口后面有 <strong>应用</strong> / <strong>此页面</strong> 两个按钮，一键生成规则。</li>
+<li>下半部 <strong>规则</strong> 输入框可手写，<strong>关联</strong> 保存，已有规则时多出 <strong>取消关联</strong>。</li>
+</ul>
+<h3>规则语法</h3>
+<table>
+<tr><th>写法</th><th>含义</th></tr>
+<tr><td><code>figma</code> 或 <code>app:figma</code></td><td>匹配进程名（<code>.exe</code> 后缀可省略）</td></tr>
+<tr><td><code>title:*DVC262*</code></td><td>匹配窗口标题；浏览器会把网页标题放在这里</td></tr>
+<tr><td><code>*</code> / <code>?</code></td><td>通配符（任意长度 / 单字符），忽略大小写</td></tr>
+<tr><td><code>|</code></td><td>连接多条规则，任一命中即显示</td></tr>
+</table>
+<p>例如 <code>title:*Kinetik Notes*</code> 会在任何标题含 Kinetik Notes 的窗口前置时显示该便签。程序通过前台窗口钩子 + 标题轮询实现，因此浏览器切换标签页也能触发（无需切换窗口）。</p>
+<div class="note"><b>提示：</b>关联中的便签会自动置顶；「取消关联」可从菜单、对话框或笔记库右栏操作。关联规则写在 <code>attach:</code> 字段里，笔记库搜索也会搜它。</div>
+</section>
+
+<section id="s8">
+<h2><span class="n">08</span>设置页</h2>
+<p>入口：托盘右键「设置」，或笔记库侧栏底部「设置」。所有改动<strong>即时生效</strong>，分六个编号区。</p>
+<table>
+<tr><th>区</th><th>标题</th><th>可配置项</th></tr>
+<tr><td>01</td><td>笔记文件夹</td><td>当前路径 +「更改…」；「包含子文件夹（在笔记库中显示为文件夹）」。每条笔记是此文件夹中的 Markdown 文件，可与 Obsidian 等编辑器共用。</td></tr>
+<tr><td>02</td><td>外观</td><td>主题（5 套）、新笔记的颜色、不透明度 30–100%、文字大小 11–20 px、便签阴影。</td></tr>
+<tr><td>03</td><td>桌面上</td><td>吸附到屏幕边缘和其他便签、吸附距离 4–40 px、吸附便签间距 0–24 px、「在桌面显示所有便签」；<kbd>Shift</kbd> + 拖动可临时不吸附。</td></tr>
+<tr><td>04</td><td>快捷键与启动</td><td>三个全局热键开关 +「开机自启」。热键若被其他程序占用，托盘图标提示文字会列出「… 已被占用」。</td></tr>
+<tr><td>05</td><td>新笔记模板</td><td>多行文本框，失焦即保存；「Templates」文件夹中的笔记永不被显示。</td></tr>
+<tr><td>06</td><td>关于</td><td>版本 / GPL-3.0 / 作者，以及「GitHub 主页」「设置文件夹」两个跳转按钮。</td></tr>
+</table>
+</section>
+
+<section id="s9">
+<h2><span class="n">09</span>主题与外观</h2>
+<p>内置 5 套主题，名称保留英文（属于写入 <code>settings.json</code> 的数据值）：<code>Signal light</code>、<code>Signal dark</code>、<code>Runner light</code>、<code>Runner dark</code>、<code>Runner cyan</code>。切换后桌面便签与笔记库同步换肤；<strong>整块主题色始终表示「已到期」</strong>。</p>
+<p>便签颜色共 13 种：<code>white, yellow, orange, red, pink, purple, indigo, blue, teal, green, lime, brown, grey</code>，也支持 <code>#RRGGBB</code> 自定义色。背景可「跟随便签颜色」「无底色」「自定义」；字体从系统已安装的约 17 种字体里挑（Segoe UI、Georgia、Cascadia Mono、Segoe Print 等）。</p>
+<p>不透明度、文字大小、阴影在设置页 02 区；每条便签还能单独设「始终置顶」和「锁定」。</p>
+</section>
+
+<section id="s10">
+<h2><span class="n">10</span>快捷键速查</h2>
+<table>
+<tr><th>快捷键</th><th>作用范围</th><th>作用</th></tr>
+<tr><td><kbd>Ctrl+Alt+N</kbd></td><td>全局</td><td>显示 / 隐藏全部便签</td></tr>
+<tr><td><kbd>Ctrl+Alt+Space</kbd></td><td>全局</td><td>打开快速笔记</td></tr>
+<tr><td><kbd>Ctrl+Alt+L</kbd></td><td>全局</td><td>打开笔记库</td></tr>
+<tr><td><kbd>Ctrl+F</kbd></td><td>笔记库</td><td>聚焦搜索框</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>笔记库</td><td>新建笔记</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>笔记库 / 便签</td><td>清空搜索 / 退出编辑 / 从桌面隐藏</td></tr>
+<tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>便签</td><td>进入编辑</td></tr>
+<tr><td><kbd>Ctrl+V</kbd></td><td>便签</td><td>粘贴图片或文件</td></tr>
+<tr><td><kbd>Ctrl+Enter</kbd></td><td>快速笔记</td><td>保存</td></tr>
+<tr><td><kbd>Shift</kbd> + 拖动</td><td>便签</td><td>自由移动，不触发吸附</td></tr>
+</table>
+<p>三个全局热键可在设置页 04 区分别开关；开关状态也会决定托盘菜单里是否显示对应快捷键提示。</p>
+</section>
+
+<section id="s11">
+<h2><span class="n">11</span>文件与数据</h2>
+<h3>笔记文件结构</h3>
+<div class="path">---
+color: yellow
+remind: 2026-12-12 14:30
+repeat: weekly
+---
+# 标题
+
+- [ ] 待办事项
+</div>
+<p>开头的 YAML front matter 由程序读写，正文就是普通 Markdown；标题取第一个 <code>#</code> 标题，没有则用文件名。</p>
+<table>
+<tr><th>字段</th><th>作用</th></tr>
+<tr><td><code>color</code> / <code>bg</code> / <code>font</code></td><td>便签颜色、背景、字体</td></tr>
+<tr><td><code>title</code> / <code>tags</code></td><td>标题；标签列表（正文 <code>#标签</code> 也会自动收集）</td></tr>
+<tr><td><code>remind</code> / <code>repeat</code> / <code>hideuntilremind</code> / <code>due</code></td><td>提醒时间、重复周期、到点前隐藏、到期</td></tr>
+<tr><td><code>attach</code></td><td>关联规则</td></tr>
+<tr><td><code>ontop</code> / <code>locked</code> / <code>pinned</code></td><td>始终置顶 / 锁定 / 在列表中置顶</td></tr>
+</table>
+<h3>程序自身的数据</h3>
+<ul>
+<li>设置：<code>%APPDATA%\KinetikNotes\settings.json</code></li>
+<li>布局（每条笔记的位置、尺寸、可见性、贴边、分组）：<code>%APPDATA%\KinetikNotes\layout-&lt;文件夹哈希&gt;.json</code></li>
+<li>错误日志、开机自启注册表项（<code>HKCU\...\Run</code> 下的 <code>Kinetik Notes</code>）也在这里管理。</li>
+</ul>
+<h3>与外部编辑器协作</h3>
+<ul>
+<li>笔记文件夹被实时监控，外部改动会即时刷新对应便签和笔记库；重命名会被识别为同一条笔记并保留布局。</li>
+<li>保存时带版本校验：若文件在编辑期间被其他程序改动，不会覆盖，而是把你的版本另存为 <code>…（我的编辑 HHmm）.md</code> 并给出提示。</li>
+<li>「Templates」子文件夹里的笔记不会被显示，可专门放模板。</li>
+<li>删除笔记是移到笔记文件夹旁的 <code>.kinetik-recovery</code>，可随时找回。</li>
+</ul>
+</section>
+
+<section id="s12">
+<h2><span class="n">12</span>自检窗口对照</h2>
+<p>汉化验证时跑过 <code>--self-test</code> 开发者模式，它会按顺序把每类窗口挨个打开并截图（共 26 张），所以看起来「弹出很多窗口」。<strong>日常不会同时出现</strong>。下表把截图对应到真实入口：</p>
+<table>
+<tr><th>截图</th><th>窗口</th><th>日常入口</th></tr>
+<tr><td>01 / 09 / theme-*-desktop</td><td>桌面便签群</td><td>托盘左键「显示便签」、右键「显示全部便签」、库右栏「显示」</td></tr>
+<tr><td>08-editing</td><td>编辑态便签</td><td>双击便签正文 / <kbd>Enter</kbd></td></tr>
+<tr><td>10-pinned-left/right/top/bottom</td><td>贴边标签展开态</td><td>把便签拖到屏幕边缘，鼠标移入标签</td></tr>
+<tr><td>02-library / theme-*-library</td><td>笔记库</td><td>托盘右键「笔记库」/ <kbd>Ctrl+Alt+L</kbd></td></tr>
+<tr><td>03-settings</td><td>设置页</td><td>库侧栏底部「设置」或托盘「设置」</td></tr>
+<tr><td>04-quick-note</td><td>快速笔记</td><td>托盘「快速笔记」/ <kbd>Ctrl+Alt+Space</kbd></td></tr>
+<tr><td>05-reminder</td><td>提醒设置对话框</td><td>便签右键「设置提醒…」/ 库右栏「提醒」行</td></tr>
+<tr><td>06-attach</td><td>关联对话框</td><td>便签右键「关联到应用或网页…」/ 库右栏「关联到」</td></tr>
+<tr><td>07-toast</td><td>到期提醒气泡</td><td>到点自动弹出，无需手动打开</td></tr>
+</table>
+<div class="note"><b>自检是只读的：</b>它使用临时目录里的示例笔记和独立数据目录，不会碰你的真实笔记与设置；跑完自动退出并输出 <code>PASS</code>。</div>
+</section>
+
+<section id="s13">
+<h2><span class="n">13</span>常见问题</h2>
+<h3>双击后只在右下角托盘出现，桌面没有窗口</h3>
+<p>若你用的是<strong>官方英文原版</strong>，这是它的默认设计；中文增强版已改为双击 exe 直接弹出笔记库，不会出现这个情况。其他入口：托盘右键「笔记库」、按 <kbd>Ctrl+Alt+L</kbd>、或程序已在托盘时再双击一次 exe。若连便签都不出现，多半是布局文件里 <code>Visible</code> 全为 false，用托盘「显示全部便签」或库右栏「在桌面显示」即可恢复。</p>
+<h3>托盘里是英文界面</h3>
+<p>英文原版正在运行（两者共用单实例）。从托盘「退出 Kinetik Notes」后再启动中文版。若开了「开机自启」，记得在中文版设置页关/开一次该开关以修正注册表路径。</p>
+<h3>关闭笔记库窗口后程序还在吗</h3>
+<p>在。笔记库只是一个窗口，程序靠托盘常驻；要彻底退出请用托盘菜单「退出 Kinetik Notes」。</p>
+<h3>快捷键没反应</h3>
+<p>检查设置页 04 区对应开关是否打开；若被其他软件占用，托盘图标的提示文字会显示「… 已被占用」。</p>
+<h3>为什么有些词还是英文</h3>
+<p>主题名、颜色名、重复周期、方向值、字体名属于写入文件的数据值，翻译会破坏 Obsidian 兼容和程序逻辑，故刻意保留。界面文案（菜单、按钮、设置、提示、气泡）已全部汉化。</p>
+<h3>笔记内容被改了吗</h3>
+<p>没有。汉化只替换程序内嵌的界面字符串，不改动任何 <code>.md</code> 笔记文件；新笔记的默认模板内容做了中文化。</p>
+</section>
+
+<section id="s14">
+<h2><span class="n">14</span>建议的上手顺序</h2>
+<ol>
+<li>双击 <code>KinetikNotes.zh-CN.exe</code>，笔记库窗口会直接出现。</li>
+<li>点 <code>+ 新建笔记</code> 或按 <kbd>Ctrl+Alt+Space</kbd> 建第一条，写点 Markdown 和 <code>- [ ]</code> 待办。</li>
+<li>右键便签标题栏，依次试颜色、字体、贴靠屏幕边缘、设置提醒、关联到应用或网页。</li>
+<li>回到笔记库，用侧栏筛选和搜索框找笔记，在右栏勾选「在桌面显示」、改属性。</li>
+<li>进设置页：确认笔记文件夹、挑一套主题、按需调三个快捷键和开机自启、改新笔记模板。</li>
+<li>熟悉后把 <kbd>Ctrl+Alt+N/Space/L</kbd> 变成肌肉记忆，托盘图标基本不用点。</li>
+</ol>
+<div class="note"><b>文件位置：</b>本手册与 <code>KinetikNotes.zh-CN.exe</code>、<code>双击打开中文版.bat</code>、<code>zh-CN.json</code>（词典）、<code>README.md</code>（汉化包说明）同在 <code>KinetikNotes-CN</code> 目录。想改译文只改 <code>zh-CN.json</code> 的值再运行「重新生成.bat」；本手册讲的是软件功能，与汉化补丁本身无关。</div>
+</section>
+
+<section id="s15">
+<h2><span class="n">15</span>中文增强版改动</h2>
+<p>这一版基于官方 3.0.1 源码重新编译后汉化，除中文界面外，专门针对「和 Obsidian 共用一个笔记文件夹」做了 8 项改进。</p>
+<h3>名字以文件名为准</h3>
+<p>便签标题、笔记库列表、右侧详情栏、提醒气泡一律显示真实 <code>.md</code> 文件名（不含扩展名），不再取正文第一个 <code># 标题</code>。因此 Obsidian 侧栏里叫什么，这里就叫什么；搜索也会按文件名匹配。</p>
+<h3>双击标题文字改名</h3>
+<ul>
+<li>在便签标题栏，<strong>双击标题文字</strong>出现输入框，回车或点击别处即提交；<kbd>Esc</kbd> 取消。</li>
+<li>提交后会重命名 <code>.md</code> 文件，并把正文里已有的第一行 <code># 标题</code> 同步成新名字；窗口位置、提醒气泡、关联规则、笔记库选中状态一起迁移，不会新建窗口。</li>
+<li>非法字符（<code>\ / : * ? " &lt; &gt; |</code> 等）自动清洗；<strong>重名会弹提示并留在输入状态让你换名字</strong>，不自动加序号、不覆盖。</li>
+<li>双击标题栏<strong>空白处</strong>仍是卷起 / 展开，两者按点击位置区分。</li>
+</ul>
+<div class="warn"><b>注意：</b>重命名会让 Obsidian 中指向旧文件名的 <code>[[链接]]</code> 失效。改名前请确认该笔记没有被引用。</div>
+<h3>快速笔记首行即文件名</h3>
+<p><kbd>Ctrl+Alt+Space</kbd> 窗口第一行就是新建文件的名字，正文仍自动写一行同名 <code># 标题</code>。「+ 新建笔记」和托盘「新建笔记」两个入口<strong>保持官方原样</strong>（按设置页模板创建，仍可能产生 <code>New note 2</code> 这类序号名），要指定名字请用快速笔记。</p>
+<h3>便签对「显示桌面」免疫</h3>
+<p>按 <kbd>Win+D</kbd>（或你习惯的显示桌面快捷键）时，其他窗口照常最小化，便签浮窗<strong>留在桌面上</strong>。只有点便签右上角 × 才会把它从桌面隐藏。以下隐藏方式<strong>全部保留原样</strong>：<kbd>Esc</kbd>、托盘左键 / 右键「隐藏便签」、<kbd>Ctrl+Alt+N</kbd>、便签菜单「从桌面隐藏」、笔记库右栏「在桌面显示」开关。</p>
+<h3>在编辑器中打开 → Obsidian</h3>
+<p>官方版用 <code>Shell(.md 路径)</code>，会交给 Windows 的默认关联程序（你机器上是 PyCharm）。中文增强版改为：自动从笔记所在目录向上找到 <code>.obsidian</code> 文件夹确定 vault，从 <code>%APPDATA%\obsidian\obsidian.json</code> 取 vault id，然后打开 <code>obsidian://open?vault=…&amp;file=…</code> 直接定位到对应笔记。<strong>不改动系统的 .md 默认关联</strong>，其他程序照旧。笔记不在任何 vault 里时，才回退到原来的默认程序。</p>
+<h3>列表行右键与托盘双击</h3>
+<ul>
+<li>笔记库列表行<strong>右键</strong>新增「在编辑器中打开」「显示」两项；行的单击/双击逻辑保持官方原样（双击行本就会把便签显示到桌面）。</li>
+<li>托盘图标<strong>双击左键</strong> = 打开笔记库窗口，与双击 exe 一致，不再一次把全部便签铺到桌面；想让全部便签上桌面请用托盘菜单「显示全部便签」。单击仍是原来的显示/隐藏切换，只是延迟约半秒执行，好让双击能取消它——否则两次切换会互相抵消，看起来像「双击没反应」。</li>
+</ul>
+<h3>双击 exe 直接弹出笔记库</h3>
+<p>官方原版启动后只驻留托盘，首次双击看不到任何窗口，要再点托盘或再双击一次 exe 才出界面。中文增强版在启动流程末尾直接打开笔记库窗口，<strong>双击文件夹里的 exe 就有反应</strong>；便签仍按 <code>layout-*.json</code> 里各自的显示状态出现。开机自启通过 <code>--tray-only</code> 参数跳过弹窗（只驻留托盘），自检 <code>--self-test</code> 同样不弹窗。</p>
+<div class="warn"><b>已修复：</b>早期版本的中文增强版在「双击标题改名 → 回车」后，便签会从桌面消失。原因是布局项的迁移顺序错了，新文件名被建成了一个 <code>Visible: false</code> 的新条目。现已改为先迁移布局再刷新窗口，改名前后窗口位置、编号、可见状态完全一致。</div>
+<h3>验证情况</h3>
+<table>
+<tr><th>场景</th><th>结果</th></tr>
+<tr><td>快速笔记建文件 → 文件名与首行 H1 一致，Obsidian 侧看到正确名字</td><td>通过</td></tr>
+<tr><td>双击标题改名 → .md 重命名、H1 同步，便签仍留在桌面（布局/编号/位置不变）</td><td>通过</td></tr>
+<tr><td>显示桌面 → 便签仍在</td><td>通过</td></tr>
+<tr><td>点 × → 便签隐藏</td><td>通过</td></tr>
+<tr><td>Esc / 托盘热键 / 库右栏开关</td><td>行为不变，通过</td></tr>
+<tr><td>双击列表行 → 隐藏的便签重新出现在桌面</td><td>通过</td></tr>
+<tr><td>列表行右键菜单「在编辑器中打开」/「显示」</td><td>中文显示正确，通过</td></tr>
+<tr><td><code>obsidian://open?vault=…&amp;file=…</code> → Obsidian 打开指定笔记</td><td>通过</td></tr>
+<tr><td>托盘双击 → 打开笔记库窗口且不强制显示全部便签；托盘单击 → 仍为显示/隐藏切换</td><td>通过</td></tr>
+<tr><td>双击 exe → 笔记库弹出；<code>--tray-only</code> → 不弹库；再双击 exe → 唤醒笔记库</td><td>通过</td></tr>
+</table>
+<div class="note"><b>版本说明：</b>官方原版 <code>KinetikNotes.exe</code> 未被改动。中文增强版是独立文件 <code>KinetikNotes.zh-CN.exe</code>；包内的 <code>KinetikNotes.en.exe</code> 是同版本英文编译基准，供「重新生成.bat」和「应用汉化.bat」使用。</div>
+</section>
+
+</main>
+
+<footer>Kinetik Notes 3.0 中文操作手册 · 依据官方源码（WastedDesigner/KinetikNotes，GPL-3.0-or-later）与汉化版实测整理 · 适用于汉化包 KinetikNotes-CN</footer>
+
+</div>
+</body>
+</html>

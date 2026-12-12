@@ -56,7 +56,7 @@ namespace KinetikNotes
         public void Start()
         {
             OpenFolder();
-            tray = new Tray("Kinetik Notes", ToggleAll, BuildTrayMenu);
+            tray = new Tray("Kinetik Notes", ToggleAll, () => ShowLibrary(), BuildTrayMenu);
             hotkeys = new Hotkeys();
             hotkeys.Pressed += OnHotkey;
             RegisterHotkeys();
@@ -220,14 +220,19 @@ namespace KinetikNotes
             Notify("Another app changed “" + n.Doc.Title + "” while you were editing. Your version was saved as " + Path.GetFileName(path) + ".");
         }
 
-        public string? NewNote(string? text = null, string? folder = null, bool edit = true, bool show = true)
+        public string? NewNote(string? text = null, string? folder = null, bool edit = true, bool show = true, string? name = null, bool strictName = false)
         {
             var dir = string.IsNullOrEmpty(folder) ? store.Root : Path.Combine(store.Root, folder);
             text ??= Settings.Template;
             if (Settings.DefaultColour != "white" && !text.StartsWith("---")) text = NoteDocument.SetMeta(text, "color", Settings.DefaultColour);
-            var title = NoteDocument.Parse(text, "New note").Title;
+            var stem = FileNames.Clean(name ?? NoteDocument.Parse(text, "New note").Title);
+            if (strictName && File.Exists(Path.Combine(dir, stem + ".md")))
+            {
+                Notify("A note named “" + stem + "” already exists. Choose another name.");
+                return null;
+            }
             string path;
-            try { path = SafeFile.CreateNew(dir, title == "New note" ? "New note" : title, text); }
+            try { path = SafeFile.CreateNew(dir, stem, text); }
             catch (IOException ex) { Notify(ex.Message); return null; }
             var n = store.Load(path);
             if (n == null) return null;
@@ -243,6 +248,44 @@ namespace KinetikNotes
             SaveLayoutSoon();
             NotesChanged?.Invoke();
             return n.Key;
+        }
+
+        /// <summary>Renames the Markdown file, so the name shown here is the name Obsidian sees.</summary>
+        public bool Rename(string key, string typed)
+        {
+            var n = Get(key);
+            if (n == null) return false;
+            var stem = FileNames.Clean(typed);
+            var oldStem = NoteDocument.StemOf(n.Path);
+            if (stem == oldStem) return true;
+            var dir = Path.GetDirectoryName(n.Path)!;
+            var target = Path.Combine(dir, stem + ".md");
+            if (File.Exists(target)) { Notify("A note named “" + stem + "” already exists. Choose another name."); return false; }
+            if (windows.TryGetValue(key, out var w)) w.FlushEdits();
+            // Keep the first heading in step with the file name before moving it.
+            Edit(key, t => NoteDocument.SetFirstHeading(t, stem));
+            n = Get(key) ?? n;
+            try { File.Move(n.Path, target); }
+            catch (IOException ex) { Notify(ex.Message); return false; }
+            catch (UnauthorizedAccessException ex) { Notify(ex.Message); return false; }
+            var fresh = store.Load(target);
+            if (fresh == null) return false;
+            var newKey = fresh.Key;
+            // Migrate the layout FIRST. Refresh() asks Place(newKey), which would otherwise create
+            // a fresh invisible place and make Layout.Rename() a no-op (card disappears on Enter).
+            Layout.Rename(key, newKey);
+            // Move every piece of state over before the file watcher fires (250 ms debounce),
+            // so ApplyChanges sees an update rather than a delete + add.
+            notes.Remove(key);
+            notes[newKey] = fresh;
+            if (windows.Remove(key, out var win)) { windows[newKey] = win; win.Refresh(fresh); }
+            if (toasts.Remove(key, out var toast)) { toasts[newKey] = toast; toast.Rekey(newKey); }
+            library?.RenameSelection(key, newKey);
+            UpdateVisibility(newKey);
+            SaveLayoutSoon();
+            UpdateTitlePolling();
+            NotesChanged?.Invoke();
+            return true;
         }
 
         public void Delete(string key)
@@ -273,7 +316,45 @@ namespace KinetikNotes
         public void OpenExternally(string key)
         {
             var n = Get(key);
-            if (n != null) Shell(n.Path);
+            if (n != null && !OpenInObsidian(n.Path)) Shell(n.Path); // fall back to the .md association
+        }
+
+        /// <summary>Opens a note in Obsidian through its URI scheme when the file is inside a vault.</summary>
+        static bool OpenInObsidian(string path)
+        {
+            try
+            {
+                string? vault = null;
+                for (var d = Path.GetDirectoryName(path); d != null; d = Path.GetDirectoryName(d))
+                    if (Directory.Exists(Path.Combine(d, ".obsidian"))) { vault = d; break; }
+                if (vault == null) return false;
+                var rel = Path.GetRelativePath(vault, path).Replace('\\', '/');
+                var file = string.Join("/", rel.Split('/').Select(Uri.EscapeDataString));
+                var id = VaultId(vault) ?? new DirectoryInfo(vault.TrimEnd('\\', '/')).Name;
+                var uri = "obsidian://open?vault=" + Uri.EscapeDataString(id) + "&file=" + file;
+                Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+                return true;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>The vault id from Obsidian's own config is more reliable than the folder name.</summary>
+        static string? VaultId(string vaultPath)
+        {
+            try
+            {
+                var cfg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "obsidian", "obsidian.json");
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cfg));
+                foreach (var v in doc.RootElement.GetProperty("vaults").EnumerateObject())
+                {
+                    var p = v.Value.GetProperty("path").GetString();
+                    if (p != null && string.Equals(Path.GetFullPath(p).TrimEnd('\\', '/'),
+                                                   Path.GetFullPath(vaultPath).TrimEnd('\\', '/'),
+                                                   StringComparison.OrdinalIgnoreCase)) return v.Name;
+                }
+            }
+            catch { }
+            return null;
         }
 
         public void ShowInExplorer(string key)
@@ -607,13 +688,13 @@ namespace KinetikNotes
             capture.FocusText();
         }
 
-        /// <summary>Saves a quick note: the first line is the title, "@14:30" sets a reminder.</summary>
-        public void SaveCapture(string typed, string? colour, string? folder, bool pin)
+        /// <summary>Saves a quick note: the first line is the file name, "@14:30" sets a reminder.</summary>
+        public bool SaveCapture(string typed, string? colour, string? folder, bool pin)
         {
             var when = Reminders.ParseQuick(typed, DateTime.Now, out var cleaned);
-            var text = NoteDocument.FromCapture(cleaned, colour, null, out _);
+            var text = NoteDocument.FromCapture(cleaned, colour, null, out var name);
             if (when.HasValue) text = NoteDocument.SetMeta(text, "remind", NoteDocument.FormatDateTime(when.Value));
-            NewNote(text, folder, edit: false, show: pin);
+            return NewNote(text, folder, edit: false, show: pin, name: name, strictName: true) != null;
         }
 
         public void ApplySettings(AppSettings s, bool folderChanged)
@@ -657,7 +738,7 @@ namespace KinetikNotes
             {
                 using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
                 {
-                    if (on && Environment.ProcessPath != null) k.SetValue("Kinetik Notes", "\"" + Environment.ProcessPath + "\"");
+                    if (on && Environment.ProcessPath != null) k.SetValue("Kinetik Notes", "\"" + Environment.ProcessPath + "\" --tray-only");
                     else if (k.GetValue("Kinetik Notes") != null) k.DeleteValue("Kinetik Notes");
                 }
             }

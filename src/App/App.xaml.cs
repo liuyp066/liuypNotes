@@ -65,6 +65,10 @@ namespace KinetikNotes
             Manager.Start();
 
             if (SelfTesting) { SelfTest.Run(Manager); return; }
+            // Launching the exe directly should show something on screen. Windows startup uses
+            // --tray-only so logging in does not pop the library over the desktop.
+            if (Array.IndexOf(e.Args, "--tray-only") < 0)
+                Dispatcher.BeginInvoke(new Action(() => Manager.ShowLibrary()), DispatcherPriority.ApplicationIdle);
             var signal = new EventWaitHandle(false, EventResetMode.AutoReset, "KinetikNotes.v3.Wake");
             wake = signal;
             var waiter = new Thread(() =>
