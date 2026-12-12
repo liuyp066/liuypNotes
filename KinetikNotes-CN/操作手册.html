@@ -183,7 +183,7 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;color:
 <p>顶部是大号计数 + 页面标题 + <code>+ 新建笔记</code> 按钮；搜索框提示「搜索笔记、标签、文件夹、关联应用 (Ctrl+F)」，采用<strong>多词 AND</strong>，会同时匹配标题、正文、标签、相对路径和关联规则。</p>
 <p>列表四列：<code>N°</code>（编号）、<code>笔记</code>、<code>状态</code>、<code>编辑</code>（编辑时间）。状态列会显示「已到期」「提醒 …」「已关联」「分组 · N」「贴靠 …」「已卷起」「在桌面上」「仅在笔记库」等组合信息。</p>
 <p><strong>单击行</strong>选中并刷新右栏；<strong>双击行</strong>把这条便签显示到桌面并激活它（隐藏的也能唤回）。
-在行上<strong>右键</strong>还有两个快捷项：「在编辑器中打开」与「显示」。</p>
+在行上<strong>右键</strong>还有三个快捷项：「在编辑器中打开」「显示」和分隔线下的「删除…」。</p>
 <h3>右侧详情栏</h3>
 <ul>
 <li>预览卡：编号 · 目录、标题、正文前 6 行。</li>
@@ -192,7 +192,7 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;color:
 <li><strong>提醒</strong> 行（显示时间 · 重复周期，点开提醒对话框）、<strong>关联到</strong> 行（点开关联对话框）、<strong>标签</strong> 行。</li>
 <li>底部显示「保存为 Markdown · 完整路径」，以及 <strong>显示</strong> / 在编辑器中打开 / 在资源管理器中显示 / 删除… 四个按钮。</li>
 </ul>
-<div class="note"><b>「显示」按钮</b>会把这条笔记设为可见、激活窗口并闪烁提示；如果它被贴边收起，还会自动展开。想一次性把所有便签放回桌面，用托盘菜单「显示全部便签」或设置页 03 区的同名按钮。<br><b>「在编辑器中打开」</b>在中文增强版里改为直接用 <code>obsidian://</code> 协议在 Obsidian 中打开这条笔记对应的 <code>.md</code>（程序会自动找到笔记所属的 vault，不改 Windows 的 .md 默认关联）；若笔记不在任何 Obsidian 库中，才回退到系统默认程序。</div>
+<div class="note"><b>「显示」按钮</b>会把这条笔记设为可见、激活窗口并闪烁提示；如果它被贴边收起，还会自动展开。想一次性把所有便签放回桌面，用托盘菜单「显示全部便签」或设置页 03 区的同名按钮。<br><b>「在编辑器中打开」</b>在中文增强版里改为直接用 <code>obsidian://</code> 协议在 Obsidian 中打开这条笔记对应的 <code>.md</code>（程序会自动找到笔记所属的 vault，不改 Windows 的 .md 默认关联）；若笔记不在任何 Obsidian 库中，才回退到系统默认程序。<br><b>「删除…」</b>与列表行右键的「删除…」、便签菜单的「删除笔记…」是同一套逻辑：先弹确认框「删除"xxx"？文件将被移到旁边的 .kinetik-recovery 文件夹。」，点「确定」才把文件移到笔记目录旁的 <code>.kinetik-recovery</code>（改名成 <code>xxx.md.时间戳.deleted</code>），点「取消」什么都不会变。不进 Windows 回收站，可随时复制回去改名 <code>xxx.md</code> 找回。</div>
 </section>
 
 <section id="s5">
@@ -372,7 +372,7 @@ repeat: weekly
 
 <section id="s15">
 <h2><span class="n">15</span>中文增强版改动</h2>
-<p>这一版基于官方 3.0.1 源码重新编译后汉化，除中文界面外，专门针对「和 Obsidian 共用一个笔记文件夹」做了 8 项改进。</p>
+<p>这一版基于官方 3.0.1 源码重新编译后汉化，除中文界面外，专门针对「和 Obsidian 共用一个笔记文件夹」做了 9 项改进。</p>
 <h3>名字以文件名为准</h3>
 <p>便签标题、笔记库列表、右侧详情栏、提醒气泡一律显示真实 <code>.md</code> 文件名（不含扩展名），不再取正文第一个 <code># 标题</code>。因此 Obsidian 侧栏里叫什么，这里就叫什么；搜索也会按文件名匹配。</p>
 <h3>双击标题文字改名</h3>
@@ -391,7 +391,7 @@ repeat: weekly
 <p>官方版用 <code>Shell(.md 路径)</code>，会交给 Windows 的默认关联程序（你机器上是 PyCharm）。中文增强版改为：自动从笔记所在目录向上找到 <code>.obsidian</code> 文件夹确定 vault，从 <code>%APPDATA%\obsidian\obsidian.json</code> 取 vault id，然后打开 <code>obsidian://open?vault=…&amp;file=…</code> 直接定位到对应笔记。<strong>不改动系统的 .md 默认关联</strong>，其他程序照旧。笔记不在任何 vault 里时，才回退到原来的默认程序。</p>
 <h3>列表行右键与托盘双击</h3>
 <ul>
-<li>笔记库列表行<strong>右键</strong>新增「在编辑器中打开」「显示」两项；行的单击/双击逻辑保持官方原样（双击行本就会把便签显示到桌面）。</li>
+<li>笔记库列表行<strong>右键</strong>新增「在编辑器中打开」「显示」「删除…」三项（后两项之间有分隔线）；行的单击/双击逻辑保持官方原样（双击行本就会把便签显示到桌面）。<strong>「删除…」不会直接删</strong>：先弹与右栏「删除…」/便签菜单「删除笔记…」完全相同的确认框，点「确定」才走 <code>SafeFile.MoveToRecovery</code> 把 <code>.md</code> 移到 <code>.kinetik-recovery</code> 并关掉对应浮窗、提醒与布局项；点「取消」文件原封不动。</li>
 <li>托盘图标<strong>双击左键</strong> = 打开笔记库窗口，与双击 exe 一致，不再一次把全部便签铺到桌面；想让全部便签上桌面请用托盘菜单「显示全部便签」。单击仍是原来的显示/隐藏切换，只是延迟约半秒执行，好让双击能取消它——否则两次切换会互相抵消，看起来像「双击没反应」。</li>
 </ul>
 <h3>双击 exe 直接弹出笔记库</h3>
@@ -406,7 +406,8 @@ repeat: weekly
 <tr><td>点 × → 便签隐藏</td><td>通过</td></tr>
 <tr><td>Esc / 托盘热键 / 库右栏开关</td><td>行为不变，通过</td></tr>
 <tr><td>双击列表行 → 隐藏的便签重新出现在桌面</td><td>通过</td></tr>
-<tr><td>列表行右键菜单「在编辑器中打开」/「显示」</td><td>中文显示正确，通过</td></tr>
+<tr><td>列表行右键菜单「在编辑器中打开」/「显示」/「删除…」</td><td>中文显示正确，通过</td></tr>
+<tr><td>行右键「删除…」→ 同一确认框；取消文件保留；确定移入 <code>.kinetik-recovery</code></td><td>通过</td></tr>
 <tr><td><code>obsidian://open?vault=…&amp;file=…</code> → Obsidian 打开指定笔记</td><td>通过</td></tr>
 <tr><td>托盘双击 → 打开笔记库窗口且不强制显示全部便签；托盘单击 → 仍为显示/隐藏切换</td><td>通过</td></tr>
 <tr><td>双击 exe → 笔记库弹出；<code>--tray-only</code> → 不弹库；再双击 exe → 唤醒笔记库</td><td>通过</td></tr>

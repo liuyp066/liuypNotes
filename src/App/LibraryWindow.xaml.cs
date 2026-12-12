@@ -192,8 +192,18 @@ namespace KinetikNotes
             var rowMenu = new ContextMenu();
             rowMenu.Items.Add(Menus.Item("Open in editor", () => mgr.OpenExternally(n.Key)));
             rowMenu.Items.Add(Menus.Item("Show it", () => mgr.Focus(n.Key)));
+            rowMenu.Items.Add(new Separator());
+            rowMenu.Items.Add(Menus.Item("Delete…", () => ConfirmDelete(n.Key, d.Title)));
             b.ContextMenu = rowMenu;
             return b;
+        }
+
+        // Same confirmation and soft-delete path as the detail pane's "Delete…" button
+        // and the note window's "Delete note…" menu item.
+        void ConfirmDelete(string key, string title)
+        {
+            if (MessageBox.Show(this, "Delete “" + title + "”?\n\nThe file is moved to the .kinetik-recovery folder beside it.", "Kinetik Notes", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+                mgr.Delete(key);
         }
 
         FrameworkElement Chip(NoteFile n)
@@ -316,11 +326,7 @@ namespace KinetikNotes
             buttons.Children.Add(SmallButton("Show it", () => mgr.Focus(key), "AccentButton"));
             buttons.Children.Add(SmallButton("Open in editor", () => mgr.OpenExternally(key)));
             buttons.Children.Add(SmallButton("Show in Explorer", () => mgr.ShowInExplorer(key)));
-            buttons.Children.Add(SmallButton("Delete…", () =>
-            {
-                if (MessageBox.Show(this, "Delete “" + d.Title + "”?\n\nThe file is moved to the .kinetik-recovery folder beside it.", "Kinetik Notes", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
-                    mgr.Delete(key);
-            }));
+            buttons.Children.Add(SmallButton("Delete…", () => ConfirmDelete(key, d.Title)));
             Detail.Children.Add(buttons);
         }
 
